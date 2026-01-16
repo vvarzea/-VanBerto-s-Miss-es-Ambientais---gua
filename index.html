@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <title>VanBerto’s: Missões Ambientais — Água</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root{
+      --accent:#93c5fd;
+      --muted:#64748b;
+      --ok:#4ade80;
+      --err:#fb7185;
+      --warn:#fbbf24;
+      --info:#38bdf8;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at 20% 0%, #dbeafe, #ecfeff 45%, #e5e7eb 100%);
+      color:#0f172a;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+      overflow-x:hidden;
+      position:relative;
+    }
+    .water-layer{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(147,197,253,0.55), transparent 55%),
+        radial-gradient(circle at 80% 15%, rgba(34,211,238,0.28), transparent 60%),
+        radial-gradient(circle at 60% 90%, rgba(59,130,246,0.18), transparent 65%);
+      filter:saturate(1.05);
+    }
+    .wave-layer{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      background:
+        linear-gradient(125deg, rgba(224,242,254,0.85), transparent 60%),
+        radial-gradient(circle at 70% 80%, rgba(165,243,252,0.55), transparent 60%);
+      mix-blend-mode:screen;
+      animation:waveMove 14s ease-in-out infinite alternate;
+    }
+    @keyframes waveMove{
+      0%{ transform:translateY(0) translateX(0); opacity:0.9; }
+      50%{ transform:translateY(-10px) translateX(-8px); opacity:1; }
+      100%{ transform:translateY(10px) translateX(10px); opacity:0.95; }
+    }
+    #app{
+      width:100%;
+      max-width:1100px;
+      padding:16px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    header{
+      background:linear-gradient(135deg,rgba(239,246,255,0.96),rgba(248,250,252,0.98));
+      border-radius:20px;
+      padding:14px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      border:1px solid #c7d2fe;
+      box-shadow:0 12px 30px rgba(148,163,184,0.35);
+      flex-wrap:wrap;
+    }
+    header h1{
+      margin:0;
+      font-size:1.55rem;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:#111827;
+    }
+    .logo-emoji{
+      width:32px;
+      height:32px;
+      display:inline-block;
+      filter:drop-shadow(0 0 6px rgba(59,130,246,0.5));
+    }
+    .logo-emoji svg{ width:32px; height:32px; display:block; }
+    header p{
+      margin:2px 0 0;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+    .badge-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .badge{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(129,140,248,0.9);
+      background:rgba(239,246,255,0.96);
+      font-size:0.8rem;
+      color:#4f46e5;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      white-space:nowrap;
+    }
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:7px 13px;
+      font-size:0.9rem;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      background:var(--accent);
+      color:#0b1120;
+      box-shadow:0 0 16px rgba(147,197,253,0.75);
+      transition:background 0.12s ease,transform 0.1s ease,box-shadow 0.12s ease;
+    }
+    .btn:hover{
+      background:#60a5fa;
+      transform:translateY(-1px) scale(1.02);
+      box-shadow:0 0 22px rgba(96,165,250,0.8);
+    }
+    .btn.secondary{
+      background:#eef2ff;
+      color:#1f2937;
+      box-shadow:none;
+      border:1px solid #c7d2fe;
+    }
+    .btn.secondary:hover{
+      background:#e0e7ff;
+      color:#111827;
+      box-shadow:0 0 10px rgba(129,140,248,0.3);
+    }
+    .btn.small{ font-size:0.8rem; padding:4px 9px; }
+
+    .screen{
+      background:rgba(255,255,255,0.98);
+      border-radius:20px;
+      border:1px solid #e5e7eb;
+      padding:14px;
+      box-shadow:0 16px 32px rgba(148,163,184,0.35);
+    }
+    .hidden{display:none !important;}
+
+    .menu-layout{
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+      gap:16px;
+      align-items:stretch;
+    }
+    @media(max-width:900px){ .menu-layout{ grid-template-columns:1fr; } }
+
+    .hero{
+      background:radial-gradient(circle at top,#e0f2fe,#eef2ff);
+      border-radius:18px;
+      padding:14px;
+      border:1px solid #bfdbfe;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      justify-content:space-between;
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:radial-gradient(circle at 20% 0%,rgba(191,219,254,0.55),transparent 60%);
+      opacity:0.75;
+      pointer-events:none;
+    }
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+    .hero-text{ flex:1 1 240px; }
+    .hero-text h2{ margin:0; font-size:1.55rem; color:#0f172a; }
+    .hero-text p{ margin:4px 0 0; font-size:0.9rem; color:var(--muted); }
+
+    .hero-robot-wrap{
+      width:210px;height:210px;position:relative;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .hero-glow{
+      position:absolute;width:170%;height:170%;border-radius:999px;
+      background:radial-gradient(circle,#93c5fd,transparent 60%);
+      opacity:0.35;filter:blur(16px);animation:heroGlow 5s ease-in-out infinite alternate;
+    }
+    .hero-robot{
+      width:170px;height:170px;position:relative;z-index:1;
+      animation:float 3.3s ease-in-out infinite;transition:transform 0.18s ease, filter 0.18s ease;
+    }
+    .hero-robot svg{ width:170px;height:170px;display:block; }
+    .hero-robot:hover{ transform:translateY(-8px) scale(1.04); filter:drop-shadow(0 0 18px rgba(96,165,250,0.9)); }
+
+    @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    @keyframes heroGlow{ 0%{opacity:0.28; transform:scale(1);} 100%{opacity:0.55; transform:scale(1.1);} }
+
+    .hero-bottom{
+      font-size:0.85rem;color:var(--muted);
+      display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+      position:relative;z-index:1;
+    }
+    .pill{
+      padding:3px 10px;border-radius:999px;border:1px solid rgba(148,163,254,0.9);
+      font-size:0.78rem;color:#374151;background:rgba(248,250,252,0.96);backdrop-filter:blur(12px);
+    }
+
+    .menu-header h2{ margin:0; font-size:1.2rem; color:#111827; }
+    .menu-header p{ margin:4px 0 0; font-size:0.9rem; color:var(--muted); }
+
+    .cycle-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:12px;margin-top:12px;
+    }
+    .cycle-card{
+      background:radial-gradient(circle at top left,rgba(191,219,254,0.9),rgba(255,255,255,0.96));
+      border-radius:16px;padding:12px;border:1px solid #bfdbfe;cursor:pointer;
+      transition:transform 0.15s ease,box-shadow 0.15s ease,border-color 0.15s ease;
+      display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;
+    }
+    .cycle-card::after{
+      content:"";position:absolute;width:140px;height:140px;border-radius:999px;
+      background:radial-gradient(circle,rgba(191,219,254,0.6),transparent 70%);
+      right:-40px;top:-40px;opacity:0.7;
+    }
+    .cycle-card:hover{
+      transform:translateY(-2px) scale(1.01);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 14px 40px rgba(191,219,254,0.85);
+    }
+    .cycle-title{ font-weight:600; display:flex; align-items:center; gap:6px; font-size:1.05rem; color:#111827; }
+    .cycle-sub{ font-size:0.85rem; color:var(--muted); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; position:relative; z-index:1; }
+    .chip{
+      border-radius:999px;border:1px solid #e5e7eb;padding:2px 8px;font-size:0.8rem;
+      background:#f9fafb;display:inline-flex;align-items:center;gap:4px;color:#111827;
+    }
+    .chip .emoji{font-size:0.95rem;}
+
+    .back-row{
+      display:flex;justify-content:space-between;align-items:center;
+      flex-wrap:wrap;gap:8px;margin-bottom:6px;
+    }
+    .small-text{ font-size:0.8rem; color:var(--muted); }
+
+    .theme-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      gap:12px;margin-top:10px;
+    }
+    .theme-card{
+      background:radial-gradient(circle at top,rgba(219,234,254,0.9),#ffffff);
+      border-radius:16px;padding:12px;border:1px solid #c7d2fe;cursor:pointer;
+      display:flex;flex-direction:column;gap:4px;
+      transition:transform 0.15s ease,box-shadow 0.15s ease,border-color 0.15s ease;
+      position:relative;overflow:hidden;
+    }
+    .theme-card:hover{
+      transform:translateY(-1px) scale(1.01);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 12px 35px rgba(191,219,254,0.75);
+    }
+    .theme-title{ font-weight:600; font-size:1rem; display:flex; align-items:center; gap:6px; color:#111827; }
+    .theme-sub{ font-size:0.85rem; color:var(--muted); }
+
+    .game-layout{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px; }
+    @media(max-width:900px){ .game-layout{ grid-template-columns:1fr; } }
+
+    .breadcrumbs{
+      font-size:0.86rem;color:var(--muted);
+      display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+    }
+    .breadcrumbs strong{ color:#2563eb; }
+
+    .level-info{ margin-bottom:6px; display:flex; flex-direction:column; gap:4px; }
+    .level-title{ font-size:1.05rem; font-weight:600; display:flex; align-items:center; gap:6px; color:#111827; }
+    .level-desc{ font-size:0.9rem; color:var(--muted); }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:4px; }
+    .tag{
+      padding:2px 8px;border-radius:999px;border:1px solid #e5e7eb;
+      font-size:0.78rem;color:#4b5563;background:#f9fafb;
+      display:inline-flex;align-items:center;gap:4px;
+    }
+
+    .grid-wrapper{
+      background:linear-gradient(135deg,#e0f2fe,#f5f3ff);
+      border-radius:18px;padding:8px;border:1px solid #c7d2fe;
+      box-shadow:inset 0 0 0 1px rgba(226,232,240,0.8);
+    }
+    .grid{ display:grid; gap:4px; width:100%; }
+
+    .cell{
+      background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb;
+      position:relative;display:flex;align-items:center;justify-content:center;
+      font-size:1.4rem;aspect-ratio:1/1;overflow:hidden;
+      transition:background 0.15s ease,transform 0.15s ease,border-color 0.15s ease;
+      min-width:44px;min-height:44px;
+    }
+    @media (max-width:520px){ .cell{ min-width:36px; min-height:36px; } }
+
+    .cell.item{ background:rgba(224,242,254,0.75); border-color:rgba(56,189,248,0.8); }
+    .cell.deposit{ background:rgba(187,247,208,0.7); border-color:rgba(34,197,94,0.9); }
+    .cell.obstacle{ background:rgba(248,113,113,0.07); border-color:rgba(248,113,113,0.8); }
+    .cell.robot-cell{
+      background:radial-gradient(circle at top,#dbeafe,#e0f2fe);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 0 16px rgba(129,140,248,0.65);
+      transform:scale(1.02);
+    }
+
+    .robot-icon{
+      width:80%;height:80%;display:inline-block;pointer-events:none;
+      transform-origin:center center;transition:transform 0.2s ease;
+    }
+    .grid.big .robot-icon{ width:92%; height:92%; }
+    .grid.huge .robot-icon{ width:98%; height:98%; }
+
+    .robot-dir{ position:absolute; bottom:3px; right:6px; font-size:0.7rem; opacity:0.9; }
+    .item-emoji{ font-size:2.4rem; filter:drop-shadow(0 0 4px rgba(255,255,255,0.8)); }
+    .obstacle-emoji{ font-size:2.4rem; opacity:1; filter:drop-shadow(0 0 6px rgba(255,255,255,0.7)); }
+    .deposit-emoji{ font-size:2.6rem; filter:drop-shadow(0 0 8px rgba(74,222,128,0.9)); }
+
+    .commands{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+    .cmd-btn{
+      border-radius:999px;border:1px solid #e5e7eb;background:#f9fafb;color:#111827;
+      padding:5px 9px;font-size:0.85rem;display:inline-flex;align-items:center;gap:4px;
+      cursor:pointer;transition:background 0.12s ease,border-color 0.12s ease,transform 0.1s ease;
+    }
+    .cmd-btn:hover{ background:#e0f2fe; border-color:rgba(129,140,248,0.7); transform:translateY(-1px); }
+
+    .feedback-box{ font-size:0.9rem; margin-top:4px; min-height:20px; }
+    .feedback-ok{color:var(--ok);}
+    .feedback-err{color:var(--err);}
+    .feedback-warn{color:var(--warn);}
+    .feedback-info{color:var(--info);}
+
+    .controls-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .status-bar{
+      margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+    }
+    .moves{ font-size:0.85rem; color:var(--muted); }
+
+    .queue-box{
+      margin-top:8px;padding:8px;border-radius:10px;background:#f9fafb;border:1px dashed #cbd5f5;
+      min-height:44px;font-size:0.85rem;display:flex;flex-wrap:wrap;gap:4px;
+    }
+    .queue-chip{ padding:3px 7px;border-radius:999px;background:#e0f2fe;border:1px solid #bfdbfe; }
+
+    .popup{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+      pointer-events:none;opacity:0;transition:opacity 0.25s ease;z-index:10;
+    }
+    .popup.visible{ opacity:1; pointer-events:auto; }
+    .popup-inner{
+      background:#ffffff;border-radius:16px;padding:14px 18px;border:1px solid #e5e7eb;
+      box-shadow:0 18px 40px rgba(148,163,184,0.7);
+      text-align:center;max-width:380px;
+    }
+    .popup-inner h3{ margin:0 0 6px; color:#111827; }
+    .popup-inner p{ margin:6px 0; font-size:0.9rem; color:var(--muted); white-space:pre-line; }
+
+    .robot-dance{ animation:robotDance 1s ease; }
+    @keyframes robotDance{
+      0%{transform:rotate(0deg) scale(1);}
+      15%{transform:rotate(-15deg) scale(1.08);}
+      30%{transform:rotate(15deg) scale(1.08);}
+      45%{transform:rotate(-15deg) scale(1.1);}
+      60%{transform:rotate(15deg) scale(1.1);}
+      80%{transform:rotate(0deg) scale(1.05);}
+      100%{transform:rotate(0deg) scale(1);}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="water-layer"></div>
+  <div class="wave-layer"></div>
+
+  <div id="app">
+    <header>
+      <div>
+        <h1><span class="logo-emoji" id="logo-robot"></span> VanBerto’s: Missões Ambientais — Água</h1>
+        <p> Professores: <strong>Vanda Várzea</strong> e <strong>Berto Mendonça</strong></p>
+      </div>
+      <div class="badge-row">
+        <div class="badge">💧 Água · Pensamento computacional</div>
+        <button class="btn secondary small" id="btn-mute">🔊 Som</button>
+        <button class="btn secondary small" id="btn-reset-level-top">🔁 Reiniciar nível</button>
+        <button class="btn secondary small" id="btn-reset-theme">🗑 Reset tema</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- MENU INICIAL -->
+      <section id="menu-screen" class="screen">
+        <div class="menu-layout">
+          <div class="hero">
+            <div class="hero-top">
+              <div class="hero-text">
+                <h2>Programa o robô e protege a água!</h2>
+                <p>
+                  Escolhe um ciclo e cumpre missões: limpar oceanos, poupar água e proteger ribeiras.
+                  No 2.º ciclo e superiores, primeiro crias a sequência e só depois executas.
+                </p>
+              </div>
+              <div class="hero-robot-wrap">
+                <div class="hero-glow"></div>
+                <div class="hero-robot" id="hero-robot"></div>
+              </div>
+            </div>
+            <div class="hero-bottom">
+              <span class="pill">💡 Pensa no caminho antes de programar.</span>
+              <span class="pill">📥 O robô só pode transportar <strong>1 objeto de cada vez</strong>.</span>
+              <span class="pill">⭐ As estrelas dependem do caminho ótimo do nível.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="menu-header">
+              <h2>Escolhe o teu ciclo</h2>
+              <p>Começa pelo <strong>1.º Ciclo</strong> e sobe de nível até ao <strong>Secundário</strong>.</p>
+            </div>
+
+            <div class="cycle-grid">
+              <div class="cycle-card" id="btn-cycle-1c">
+                <div class="cycle-title"><span>1.º Ciclo</span><span>🐟</span></div>
+                <div class="cycle-sub">6–10 anos · Grelhas pequenas · Comandos imediatos</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">🌊</span>Oceano</div>
+                  <div class="chip"><span class="emoji">🚰</span>Poupar</div>
+                  <div class="chip"><span class="emoji">🏞️</span>Ribeira</div>
+                </div>
+              </div>
+
+              <div class="cycle-card" id="btn-cycle-2c" style="background:radial-gradient(circle at top left,rgba(221,214,254,0.95),rgba(255,255,255,0.96));">
+                <div class="cycle-title"><span>2.º Ciclo</span><span>🧩</span></div>
+                <div class="cycle-sub">10–12 anos · Sequência · Planeamento</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">🧯</span>Fugas</div>
+                  <div class="chip"><span class="emoji">🧪</span>Tratamento</div>
+                  <div class="chip"><span class="emoji">⛰️</span>Nascente</div>
+                </div>
+              </div>
+
+              <div class="cycle-card" id="btn-cycle-3c" style="background:radial-gradient(circle at top left,rgba(254,249,195,0.75),rgba(255,255,255,0.96)); border-color: rgba(251,191,36,0.65);">
+                <div class="cycle-title"><span>3.º Ciclo</span><span>🧠</span></div>
+                <div class="cycle-sub">12–15 anos · Sequência + otimização</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">🏫</span>Escola</div>
+                  <div class="chip"><span class="emoji">🗺️</span>Rota</div>
+                  <div class="chip"><span class="emoji">☀️</span>Seca</div>
+                </div>
+              </div>
+
+              <div class="cycle-card" id="btn-cycle-sec" style="background:radial-gradient(circle at top left,rgba(236,253,245,0.95),rgba(255,255,255,0.96)); border-color: rgba(16,185,129,0.55);">
+                <div class="cycle-title"><span>Secundário</span><span>🎓</span></div>
+                <div class="cycle-sub">15–18 anos · Estratégia e eficiência</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">🏙️</span>Rede</div>
+                  <div class="chip"><span class="emoji">📊</span>Eficiência</div>
+                  <div class="chip"><span class="emoji">🧭</span>Logística</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS 1.º CICLO -->
+      <section id="themes-1c" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-1c">← Voltar ao menu</button>
+          <span class="small-text">1.º Ciclo · Comandos imediatos.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="1c" data-theme="oceanos">
+            <div class="theme-title"><span>Oceano Limpo</span><span>🌊🐢</span></div>
+            <div class="theme-sub">Remove plásticos do mar e leva-os ao barco.</div>
+          </div>
+          <div class="theme-card" data-cycle="1c" data-theme="torneira">
+            <div class="theme-title"><span>Fecha a Torneira</span><span>🚰💧</span></div>
+            <div class="theme-sub">Recolhe gotas a pingar e ajuda na reparação.</div>
+          </div>
+          <div class="theme-card" data-cycle="1c" data-theme="ribeira">
+            <div class="theme-title"><span>Ribeira Limpa</span><span>🏞️🧹</span></div>
+            <div class="theme-sub">Mantém a ribeira sem lixo e protege os animais.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS 2.º CICLO -->
+      <section id="themes-2c" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-2c">← Voltar ao menu</button>
+          <span class="small-text">2.º Ciclo · Cria sequência e executa.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="2c" data-theme="fugas">
+            <div class="theme-title"><span>Fugas e Reparação</span><span>🧯🚰</span></div>
+            <div class="theme-sub">Planeia a sequência para fechar fugas e evitar obras.</div>
+          </div>
+          <div class="theme-card" data-cycle="2c" data-theme="tratamento">
+            <div class="theme-title"><span>Tratamento da Água</span><span>🧪💧</span></div>
+            <div class="theme-sub">Leva amostras até à estação evitando bloqueios.</div>
+          </div>
+          <div class="theme-card" data-cycle="2c" data-theme="nascente">
+            <div class="theme-title"><span>Protege a Nascente</span><span>⛰️💧</span></div>
+            <div class="theme-sub">Remove focos de poluição com planeamento.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS 3.º CICLO -->
+      <section id="themes-3c" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-3c">← Voltar ao menu</button>
+          <span class="small-text">3.º Ciclo · Sequência e otimização.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="3c" data-theme="escola">
+            <div class="theme-title"><span>Água na Escola</span><span>🏫💧</span></div>
+            <div class="theme-sub">Deteta desperdícios e leva o registo ao ponto final.</div>
+          </div>
+          <div class="theme-card" data-cycle="3c" data-theme="rota">
+            <div class="theme-title"><span>Rota da Água</span><span>🗺️💧</span></div>
+            <div class="theme-sub">Entrega amostras no laboratório evitando interdições.</div>
+          </div>
+          <div class="theme-card" data-cycle="3c" data-theme="seca">
+            <div class="theme-title"><span>Crise de Seca</span><span>☀️💧</span></div>
+            <div class="theme-sub">Distribui recursos com o menor número de comandos.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS SECUNDÁRIO -->
+      <section id="themes-sec" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-sec">← Voltar ao menu</button>
+          <span class="small-text">Secundário · Otimização e estratégia.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="sec" data-theme="rede">
+            <div class="theme-title"><span>Rede Urbana</span><span>🏙️💧</span></div>
+            <div class="theme-sub">Minimiza desperdício e otimiza deslocações.</div>
+          </div>
+          <div class="theme-card" data-cycle="sec" data-theme="eficiencia">
+            <div class="theme-title"><span>Eficiência Hídrica</span><span>📊💧</span></div>
+            <div class="theme-sub">Entrega relatórios e recursos com poucos comandos.</div>
+          </div>
+          <div class="theme-card" data-cycle="sec" data-theme="logistica">
+            <div class="theme-title"><span>Logística da Água</span><span>🧭🚰</span></div>
+            <div class="theme-sub">Planeia rotas eficientes com obstáculos e prioridades.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ECRÃ JOGO -->
+      <section id="game-screen" class="screen hidden">
+        <div class="back-row">
+          <div class="breadcrumbs">
+            <button class="btn secondary small" id="btn-back-themes">← Temas</button>
+            <span> / <strong id="crumb-theme">Tema</strong> · <span id="crumb-level">Nível 1</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn secondary small" id="btn-main-menu">🏠 Menu</button>
+            <span class="pill" id="pill-difficulty">Dificuldade: fácil</span>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <div>
+            <div class="level-info">
+              <div class="level-title">
+                <span id="level-title-text">Título</span>
+                <span id="level-emoji">💧</span>
+              </div>
+              <div class="level-desc" id="level-desc">Descrição do objetivo.</div>
+              <div class="tag-row">
+                <span class="tag">🧩 Recolhe todos os objetos e deposita no 📥.</span>
+                <span class="tag">📥 Só podes levar <strong>1 objeto de cada vez</strong>.</span>
+                <span class="tag">⭐ As estrelas dependem do caminho ótimo.</span>
+                <span class="tag" id="tag-optimal">🏁 Ótimo: —</span>
+              </div>
+            </div>
+            <div class="grid-wrapper">
+              <div id="grid" class="grid"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="tag-row" style="margin-bottom:6px;">
+              <span class="tag">🎮 Comandos do robô</span>
+            </div>
+
+            <div class="commands">
+              <button class="cmd-btn" data-cmd="MOVE">⬆️ Avançar</button>
+              <button class="cmd-btn" data-cmd="LEFT">↩️ Virar esquerda</button>
+              <button class="cmd-btn" data-cmd="RIGHT">↪️ Virar direita</button>
+              <button class="cmd-btn" data-cmd="COLLECT">✋ Recolher</button>
+              <button class="cmd-btn" data-cmd="DROP">📥 Depositar</button>
+            </div>
+
+            <div id="queue-box" class="queue-box hidden">
+              <span id="queue-label" style="margin-right:4px;">Sequência:</span>
+              <div id="queue-commands" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+            </div>
+
+            <div class="feedback-box" id="feedback"></div>
+
+            <div class="controls-row">
+              <button class="btn small" id="btn-run-queue">▶️ Executar sequência</button>
+              <button class="btn secondary small" id="btn-undo-queue">Apagar</button>
+              <button class="btn secondary small" id="btn-clear-queue">🧹 Limpar sequência</button>
+              <button class="btn secondary small" id="btn-reset-level">↺ Reiniciar nível</button>
+            </div>
+
+            <div class="status-bar">
+              <div class="moves" id="moves">Movimentos: 0</div>
+              <div class="small-text" id="hint-text">
+                No 2.º ciclo, escolhe os comandos primeiro e só depois executa a sequência.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup" id="popup-complete">
+    <div class="popup-inner">
+      <h3 id="popup-title">Nível concluído!</h3>
+      <div style="font-size:1.15rem;margin:6px 0;">💧 Missão cumprida!</div>
+      <p id="popup-text">Ótimo trabalho!</p>
+      <button class="btn small" id="popup-next">Continuar</button>
+    </div>
+  </div>
+
+  <!-- SONS -->
+  <audio id="soundMove"    src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="soundSuccess" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="soundError"   src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+  <audio id="soundBump"    src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="soundVictory" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+    /* ROBÔ SVG */
+    const VANBERTO_SVG = `
+<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5f2ff"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="40" cy="40" r="32" fill="rgba(148,163,184,0.16)"/>
+  <rect x="18" y="30" width="44" height="32" rx="14"
+        fill="url(#bodyGrad)" stroke="#e5e7eb" stroke-width="2"/>
+  <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+  <rect x="22" y="10" width="36" height="26" rx="13"
+        fill="url(#bodyGrad)" stroke="#e5e7eb" stroke-width="2"/>
+  <rect x="26" y="15" width="28" height="16" rx="8"
+        fill="url(#visorGrad)" stroke="#e0f2fe" stroke-width="1.5"/>
+  <circle cx="33" cy="23" r="2.5" fill="#0f172a"/>
+  <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+  <circle cx="33" cy="23" r="1" fill="#e0f2fe"/>
+  <circle cx="47" cy="23" r="1" fill="#e0f2fe"/>
+
+  <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="40" cy="3" r="2.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
+
+  <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+  <rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+
+  <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  <circle cx="28" cy="62" r="2" fill="#9ca3af"/>
+  <circle cx="52" cy="62" r="2" fill="#9ca3af"/>
+</svg>
+`;
+
+    const $ = (id) => document.getElementById(id);
+
+    // inserir robô no logo e no herói
+    const logoRobotEl = $("logo-robot");
+    const heroRobotEl = $("hero-robot");
+    if(logoRobotEl) logoRobotEl.innerHTML = VANBERTO_SVG;
+    if(heroRobotEl) heroRobotEl.innerHTML = VANBERTO_SVG;
+
+    /* DADOS DOS NÍVEIS (iguais aos teus) */
+    const GAME_DATA = {
+      "1c": {
+        name: "1.º Ciclo",
+        mode: "direct",
+        themes: {
+          oceanos: {
+            name: "Oceano Limpo",
+            emoji: "🌊🐢",
+            itemEmojis: ["🧴","🛍️","🥤"],
+            obstacleEmoji: "🪨",
+            levels: [
+              { size:5, robot:[4,2], items:[[2,2]], deposit:[[0,0]], obstacles:[], difficulty:"Fácil",
+                desc:"Recolhe o plástico no mar e leva-o ao barco." },
+              { size:5, robot:[4,4], items:[[3,1],[1,3]], deposit:[[0,0]], obstacles:[[2,2]], difficulty:"Médio",
+                desc:"Limpa o oceano evitando a rocha." },
+              { size:6, robot:[5,5], items:[[4,1],[3,4],[2,5]], deposit:[[0,0]], obstacles:[[3,2],[3,5],[1,3]], difficulty:"Difícil",
+                desc:"Há mais lixo no mar. Planeia a rota até ao barco." }
+            ]
+          },
+          torneira: {
+            name: "Fecha a Torneira",
+            emoji: "🚰💧",
+            itemEmojis: ["💧","🧽","🧰"],
+            obstacleEmoji: "🚧",
+            levels: [
+              { size:5, robot:[4,0], items:[[2,1]], deposit:[[0,4]], obstacles:[], difficulty:"Fácil",
+                desc:"Recolhe a gota a pingar e leva-a ao ponto de reparação." },
+              { size:5, robot:[4,0], items:[[3,2],[1,3]], deposit:[[0,4]], obstacles:[[2,2]], difficulty:"Médio",
+                desc:"Há obras no corredor. Evita o obstáculo e poupa água." },
+              { size:6, robot:[5,1], items:[[4,3],[2,4],[1,2]], deposit:[[0,5]], obstacles:[[3,2],[2,2],[2,3]], difficulty:"Difícil",
+                desc:"Recolhe as gotas e conclui a reparação sem te perderes." }
+            ]
+          },
+          ribeira: {
+            name: "Ribeira Limpa",
+            emoji: "🏞️🧹",
+            itemEmojis: ["🗑️","🧴","🍬"],
+            obstacleEmoji: "🌿",
+            levels: [
+              { size:5, robot:[4,1], items:[[2,1]], deposit:[[0,3]], obstacles:[], difficulty:"Fácil",
+                desc:"Recolhe o lixo e deposita no contentor." },
+              { size:5, robot:[4,1], items:[[3,3],[1,1]], deposit:[[0,3]], obstacles:[[2,2]], difficulty:"Médio",
+                desc:"A ribeira tem arbustos. Contorna e mantém a água limpa." },
+              { size:6, robot:[5,0], items:[[4,2],[3,4],[1,3]], deposit:[[0,4]], obstacles:[[3,1],[2,2],[2,3]], difficulty:"Difícil",
+                desc:"Mais lixo perto da ribeira. Planeia bem para proteger os animais." }
+            ]
+          }
+        }
+      },
+      "2c": {
+        name: "2.º Ciclo",
+        mode: "queue",
+        themes: {
+          fugas: {
+            name: "Fugas e Reparação",
+            emoji: "🧯🚰",
+            itemEmojis: ["💧","🧰","🔧"],
+            obstacleEmoji: "🚧",
+            levels: [
+              { size:6, robot:[5,0], items:[[4,2],[2,1]], deposit:[[0,5]], obstacles:[[3,2],[3,3]], difficulty:"Fácil",
+                desc:"Planeia a sequência para fechar fugas e levar as ferramentas ao ponto de reparação." },
+              { size:7, robot:[6,0], items:[[5,4],[3,5],[2,2]], deposit:[[0,6]], obstacles:[[4,2],[4,3],[3,3],[2,4]], difficulty:"Médio",
+                desc:"Há mais fugas e obras. Faz uma sequência eficiente." },
+              { size:7, robot:[6,1], items:[[5,5],[4,1],[3,6],[2,3]], deposit:[[0,6]], obstacles:[[4,2],[3,2],[3,3],[2,5],[1,3]], difficulty:"Difícil",
+                desc:"Desafio: evita becos e conclui a reparação com planeamento." }
+            ]
+          },
+          tratamento: {
+            name: "Tratamento da Água",
+            emoji: "🧪💧",
+            itemEmojis: ["🧫","🧪","🧴"],
+            obstacleEmoji: "⛔",
+            levels: [
+              { size:6, robot:[5,1], items:[[4,3],[2,4]], deposit:[[0,2]], obstacles:[[3,2],[3,3]], difficulty:"Fácil",
+                desc:"Leva as amostras até à estação de tratamento." },
+              { size:7, robot:[6,2], items:[[5,4],[4,1],[2,4]], deposit:[[0,5]], obstacles:[[4,3],[3,3],[3,4],[2,2]], difficulty:"Médio",
+                desc:"Evita zonas interditas e entrega as amostras." },
+              { size:7, robot:[6,3], items:[[5,1],[5,5],[3,2],[2,4]], deposit:[[0,5]], obstacles:[[4,2],[4,3],[3,3],[2,2],[1,4]], difficulty:"Difícil",
+                desc:"Planeia bem: há muitas amostras e bloqueios." }
+            ]
+          },
+          nascente: {
+            name: "Protege a Nascente",
+            emoji: "⛰️💧",
+            itemEmojis: ["🚯","🧴","🗑️"],
+            obstacleEmoji: "🔥",
+            levels: [
+              { size:6, robot:[5,2], items:[[4,1],[2,3]], deposit:[[0,4]], obstacles:[[3,2],[3,3]], difficulty:"Fácil",
+                desc:"Remove focos de poluição e leva-os ao contentor." },
+              { size:7, robot:[6,2], items:[[5,4],[4,1],[2,4]], deposit:[[0,5]], obstacles:[[4,3],[3,3],[3,4],[2,2]], difficulty:"Médio",
+                desc:"Evita zonas perigosas e protege a nascente." },
+              { size:7, robot:[6,3], items:[[5,5],[4,1],[3,5],[2,4],[1,2]], deposit:[[0,5]], obstacles:[[4,3],[3,3],[3,4],[2,2],[1,3],[2,5]], difficulty:"Difícil",
+                desc:"Desafio final: muito lixo e obstáculos. Sequência eficiente!" }
+            ]
+          }
+        }
+      },
+      "3c": {
+        name: "3.º Ciclo",
+        mode: "queue",
+        themes: {
+          escola: {
+            name: "Água na Escola",
+            emoji: "🏫💧",
+            itemEmojis: ["📋","🔧","💧"],
+            obstacleEmoji: "🚧",
+            levels: [
+              { size:7, robot:[6,0], items:[[5,2],[3,1],[2,4]], deposit:[[0,6]], obstacles:[[4,2],[4,3],[3,3],[2,2]],
+                difficulty:"Médio", desc:"Recolhe registos e ferramentas e leva ao ponto final." },
+              { size:8, robot:[7,1], items:[[6,4],[4,6],[2,2],[1,5]], deposit:[[0,7]], obstacles:[[5,2],[5,3],[4,3],[3,4],[2,5]],
+                difficulty:"Difícil", desc:"Mais pontos de desperdício. Cria uma sequência curta e eficiente." },
+              { size:8, robot:[7,0], items:[[6,2],[6,6],[3,1],[2,4],[1,6]], deposit:[[0,7]], obstacles:[[5,2],[5,5],[4,4],[3,3],[2,2],[1,3]],
+                difficulty:"Desafio", desc:"Desafio final: otimiza o percurso e evita áreas bloqueadas." }
+            ]
+          },
+          rota: {
+            name: "Rota da Água",
+            emoji: "🗺️💧",
+            itemEmojis: ["🧪","🧫","💧"],
+            obstacleEmoji: "⛔",
+            levels: [
+              { size:7, robot:[6,2], items:[[5,4],[3,5],[2,1]], deposit:[[0,4]], obstacles:[[4,3],[4,4],[3,3],[2,4]],
+                difficulty:"Médio", desc:"Leva as amostras ao laboratório sem passar em zonas interditas." },
+              { size:8, robot:[7,2], items:[[6,6],[4,1],[3,6],[2,2]], deposit:[[0,4]], obstacles:[[5,4],[5,5],[4,4],[3,4],[2,5],[1,3]],
+                difficulty:"Difícil", desc:"Mais amostras e mais bloqueios. Planeia por etapas." },
+              { size:8, robot:[7,3], items:[[6,1],[6,7],[4,6],[2,2],[1,5]], deposit:[[0,4]], obstacles:[[5,4],[4,4],[3,4],[2,5],[2,3],[1,3]],
+                difficulty:"Desafio", desc:"Desafio final da rota: caminho eficiente até ao laboratório." }
+            ]
+          },
+          seca: {
+            name: "Crise de Seca",
+            emoji: "☀️💧",
+            itemEmojis: ["📦","💧","🚰"],
+            obstacleEmoji: "🔥",
+            levels: [
+              { size:7, robot:[6,1], items:[[5,5],[4,2],[2,4]], deposit:[[0,6]], obstacles:[[5,3],[4,3],[3,3],[2,2]],
+                difficulty:"Médio", desc:"Distribui recursos essenciais com cuidado e sem desperdício." },
+              { size:8, robot:[7,1], items:[[6,6],[5,2],[4,7],[2,4],[1,6]], deposit:[[0,7]], obstacles:[[6,3],[5,3],[4,3],[3,4],[2,5],[1,5]],
+                difficulty:"Difícil", desc:"Seca agravada: evita zonas perigosas e otimiza a sequência." },
+              { size:8, robot:[7,2], items:[[6,7],[6,1],[4,6],[3,1],[2,5],[1,7]], deposit:[[0,7]], obstacles:[[6,3],[5,3],[4,4],[3,4],[2,4],[1,5]],
+                difficulty:"Desafio", desc:"Desafio final: entrega tudo ao ponto de recolha com o mínimo de comandos." }
+            ]
+          }
+        }
+      },
+      "sec": {
+        name: "Secundário",
+        mode: "queue",
+        themes: {
+          rede: {
+            name: "Rede Urbana",
+            emoji: "🏙️💧",
+            itemEmojis: ["🛰️","🔧","💧"],
+            obstacleEmoji: "⛔",
+            levels: [
+              { size:9, robot:[8,1], items:[[7,7],[5,2],[3,6],[2,3]], deposit:[[0,8]],
+                obstacles:[[6,4],[6,5],[5,5],[4,4],[3,4],[2,6],[1,6]],
+                difficulty:"Avançado", desc:"Monitoriza falhas, recolhe sinais e entrega no centro de controlo." },
+              { size:9, robot:[8,0], items:[[7,6],[6,2],[4,7],[3,1],[2,5]], deposit:[[0,8]],
+                obstacles:[[7,3],[6,3],[5,3],[4,4],[3,4],[2,4],[1,5]],
+                difficulty:"Desafio", desc:"A rede está congestionada. Otimiza a rota e evita interdições." }
+            ]
+          },
+          eficiencia: {
+            name: "Eficiência Hídrica",
+            emoji: "📊💧",
+            itemEmojis: ["📈","📋","💧"],
+            obstacleEmoji: "🚧",
+            levels: [
+              { size:9, robot:[8,2], items:[[7,7],[6,1],[4,6],[2,2],[1,6]], deposit:[[0,8]],
+                obstacles:[[7,4],[6,4],[5,4],[4,4],[3,5],[2,5],[1,5]],
+                difficulty:"Avançado", desc:"Recolhe dados, valida registos e entrega com poucos comandos." },
+              { size:10, robot:[9,1], items:[[8,8],[7,2],[6,6],[4,1],[3,7],[2,3]], deposit:[[0,9]],
+                obstacles:[[8,4],[7,4],[6,4],[5,5],[4,5],[3,5],[2,6],[1,6]],
+                difficulty:"Desafio", desc:"Mais dados e mais bloqueios: minimiza movimentos e decisões erradas." }
+            ]
+          },
+          logistica: {
+            name: "Logística da Água",
+            emoji: "🧭🚰",
+            itemEmojis: ["🧪","📦","💧"],
+            obstacleEmoji: "🔥",
+            levels: [
+              { size:9, robot:[8,3], items:[[7,8],[6,1],[5,6],[3,2],[2,7]], deposit:[[0,8]],
+                obstacles:[[7,4],[6,4],[5,4],[4,4],[3,4],[2,4],[1,5]],
+                difficulty:"Avançado", desc:"Entrega amostras e recursos com prioridades e risco." },
+              { size:10, robot:[9,2], items:[[8,9],[8,1],[6,7],[5,2],[3,8],[2,3]], deposit:[[0,9]],
+                obstacles:[[9,5],[8,5],[7,5],[6,5],[5,6],[4,6],[3,6],[2,7],[1,7]],
+                difficulty:"Desafio", desc:"Caminhos longos e perigosos. Planeia por etapas e otimiza." }
+            ]
+          }
+        }
+      }
+    };
+
+    /* ESTADO GLOBAL */
+    let currentCycleKey = null;
+    let currentThemeKey = null;
+    let currentCycle = null;
+    let currentTheme = null;
+    let currentLevelIndex = 0;
+
+    let levelState = null;
+    let dir = 0; // 0 cima,1 direita,2 baixo,3 esquerda
+    let carriedItem = false;
+    let moveCount = 0;
+
+    let isMuted = false;
+    let runningQueue = false;
+    let queuedCommands = [];
+    let shouldDanceOnRender = false;
+
+    let currentMinMoves = null;
+    const DIR_ARROWS = ["⬆️","➡️","⬇️","⬅️"];
+
+    /* ELEMENTOS */
+    const menuScreen = $("menu-screen");
+    const themes1cScreen = $("themes-1c");
+    const themes2cScreen = $("themes-2c");
+    const themes3cScreen = $("themes-3c");
+    const themesSecScreen = $("themes-sec");
+    const gameScreen = $("game-screen");
+
+    const crumbTheme = $("crumb-theme");
+    const crumbLevel = $("crumb-level");
+    const pillDifficulty = $("pill-difficulty");
+
+    const levelTitleText = $("level-title-text");
+    const levelEmoji = $("level-emoji");
+    const levelDesc = $("level-desc");
+    const gridEl = $("grid");
+    const feedbackEl = $("feedback");
+    const movesEl = $("moves");
+    const hintTextEl = $("hint-text");
+    const tagOptimalEl = $("tag-optimal");
+
+    const queueBox = $("queue-box");
+    const queueCommandsEl = $("queue-commands");
+    const runQueueBtn = $("btn-run-queue");
+    const undoQueueBtn = $("btn-undo-queue");
+    const clearQueueBtn = $("btn-clear-queue");
+    const resetLevelBtn = $("btn-reset-level");
+
+    const muteBtn = $("btn-mute");
+    const resetLevelTopBtn = $("btn-reset-level-top");
+    const resetThemeBtn = $("btn-reset-theme");
+
+    const popup = $("popup-complete");
+    const popupTitle = $("popup-title");
+    const popupText = $("popup-text");
+    const popupNext = $("popup-next");
+
+    const soundMove = $("soundMove");
+    const soundSuccess = $("soundSuccess");
+    const soundError = $("soundError");
+    const soundBump = $("soundBump");
+    const soundVictory = $("soundVictory");
+
+    /* PROGRESSO */
+    const STORAGE_KEY = "vanbertos_missoes_agua_progress_v3";
+
+    function loadAllProgress(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return {};
+        return JSON.parse(raw);
+      }catch(e){ return {}; }
+    }
+    function saveAllProgress(obj){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }catch(e){}
+    }
+    function loadProgress(cycleKey, themeKey){
+      const all = loadAllProgress();
+      if(!all[cycleKey] || !all[cycleKey][themeKey]) return {currentLevelIndex:0, levels:{}};
+      const data = all[cycleKey][themeKey];
+      if(!data.levels) data.levels = {};
+      if(typeof data.currentLevelIndex !== "number") data.currentLevelIndex = 0;
+      return data;
+    }
+    function saveProgress(cycleKey, themeKey, data){
+      const all = loadAllProgress();
+      if(!all[cycleKey]) all[cycleKey] = {};
+      all[cycleKey][themeKey] = data;
+      saveAllProgress(all);
+    }
+
+    function isQueueMode(){
+      return currentCycle && currentCycle.mode === "queue";
+    }
+
+    function setFeedback(msg, type){
+      if(!feedbackEl) return;
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.remove("feedback-ok","feedback-err","feedback-warn","feedback-info");
+      if(type==="ok") feedbackEl.classList.add("feedback-ok");
+      else if(type==="err") feedbackEl.classList.add("feedback-err");
+      else if(type==="warn") feedbackEl.classList.add("feedback-warn");
+      else feedbackEl.classList.add("feedback-info");
+    }
+
+    function updateMoves(){
+      if(movesEl) movesEl.textContent = "Movimentos: " + moveCount;
+    }
+
+    function playSound(el){
+      if(!el || isMuted) return;
+      try{ el.pause(); el.currentTime = 0; el.play(); }catch(e){}
+    }
+    function playVictorySound(){
+      if(!soundVictory || isMuted) return;
+      try{
+        soundVictory.pause();
+        soundVictory.currentTime = 0;
+        soundVictory.playbackRate = 1.35;
+        soundVictory.play();
+      }catch(e){}
+    }
+
+    function starsToEmoji(n){
+      if(n===3) return "⭐⭐⭐";
+      if(n===2) return "⭐⭐";
+      return "⭐";
+    }
+    function computeStars(usedMoves, minMoves){
+      if(!minMoves || !Number.isFinite(minMoves)) return 1;
+      if(usedMoves <= minMoves) return 3;
+      if(usedMoves <= Math.ceil(minMoves * 1.25)) return 2;
+      return 1;
+    }
+
+    function showConfirmPopup(message, onConfirm){
+      const box = document.createElement("div");
+      box.style.position="fixed";
+      box.style.inset="0";
+      box.style.background="rgba(0,0,0,0.35)";
+      box.style.display="flex";
+      box.style.alignItems="center";
+      box.style.justifyContent="center";
+      box.style.zIndex="9999";
+
+      box.innerHTML = `
+        <div style="
+          background:white;padding:16px 20px;border-radius:12px;text-align:center;max-width:320px;
+          border:1px solid #c7d2fe;box-shadow:0 10px 30px rgba(0,0,0,0.25);font-family:system-ui,sans-serif;">
+          <p style="font-size:0.9rem;color:#475569;margin-bottom:14px;">${message}</p>
+          <button id="confirm-popup" style="padding:6px 12px;border:none;background:#93c5fd;border-radius:999px;cursor:pointer;margin-right:8px;">Sim</button>
+          <button id="cancel-popup" style="padding:6px 12px;border:1px solid #cbd5e1;background:#f1f5f9;border-radius:999px;cursor:pointer;">Não</button>
+        </div>`;
+      document.body.appendChild(box);
+
+      box.querySelector("#cancel-popup").onclick = () => box.remove();
+      box.querySelector("#confirm-popup").onclick = () => {
+        box.remove();
+        if(typeof onConfirm === "function") onConfirm();
+      };
+    }
+
+    // MUTE
+    if(muteBtn){
+      muteBtn.addEventListener("click", () => {
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? "🔇 Sem som" : "🔊 Som";
+      });
+    }
+
+    // Desbloquear áudio
+    let audioUnlocked = false;
+    document.addEventListener("click", () => {
+      if(!audioUnlocked && soundVictory){
+        try{
+          soundVictory.volume = 0.01;
+          soundVictory.play().then(() => {
+            soundVictory.pause();
+            soundVictory.currentTime = 0;
+            soundVictory.volume = 1;
+            audioUnlocked = true;
+          }).catch(()=>{});
+        }catch(e){}
+      }
+    }, { once:true });
+
+    /* ======= SOLVER ÓTIMO (BFS) ======= */
+    const OPT_CACHE = new Map();
+    function keyForOpt(cycleKey, themeKey, levelIdx){
+      return `${cycleKey}|${themeKey}|${levelIdx}`;
+    }
+
+    function computeOptimalMovesForLevel(baseLevel){
+      const size = baseLevel.size;
+      const obstacles = new Set((baseLevel.obstacles || []).map(o => `${o[0]},${o[1]}`));
+      const deposits  = new Set((baseLevel.deposit  || []).map(d => `${d[0]},${d[1]}`));
+
+      const items = baseLevel.items || [];
+      const itemIndex = new Map();
+      items.forEach((pos, i) => itemIndex.set(`${pos[0]},${pos[1]}`, i));
+      const allMask = (1 << items.length) - 1;
+
+      const startR = baseLevel.robot[0];
+      const startC = baseLevel.robot[1];
+      const startDir = 0;
+      const startCar = 0;
+      const startMask = allMask;
+
+      const q = [];
+      let head = 0;
+      const dist = new Map();
+
+      const inBounds = (r,c) => r>=0 && r<size && c>=0 && c<size;
+      const isBlocked = (r,c) => obstacles.has(`${r},${c}`);
+      const enc = (r,c,dir,car,mask) => `${r}|${c}|${dir}|${car}|${mask}`;
+
+      dist.set(enc(startR,startC,startDir,startCar,startMask), 0);
+      q.push([startR,startC,startDir,startCar,startMask]);
+
+      while(head < q.length){
+        const [r,c,dir,car,mask] = q[head++];
+        const d = dist.get(enc(r,c,dir,car,mask));
+
+        if(mask === 0 && car === 0) return d;
+
+        // left
+        { const nd=(dir+3)%4; const k=enc(r,c,nd,car,mask);
+          if(!dist.has(k)){ dist.set(k,d+1); q.push([r,c,nd,car,mask]); } }
+        // right
+        { const nd=(dir+1)%4; const k=enc(r,c,nd,car,mask);
+          if(!dist.has(k)){ dist.set(k,d+1); q.push([r,c,nd,car,mask]); } }
+        // move
+        {
+          let nr=r,nc=c;
+          if(dir===0) nr--; else if(dir===1) nc++; else if(dir===2) nr++; else nc--;
+          if(inBounds(nr,nc) && !isBlocked(nr,nc)){
+            const k=enc(nr,nc,dir,car,mask);
+            if(!dist.has(k)){ dist.set(k,d+1); q.push([nr,nc,dir,car,mask]); }
+          }
+        }
+        // collect
+        if(car===0){
+          const idx=itemIndex.get(`${r},${c}`);
+          if(idx!==undefined){
+            const bit=1<<idx;
+            if(mask & bit){
+              const nmask = mask & ~bit;
+              const k=enc(r,c,dir,1,nmask);
+              if(!dist.has(k)){ dist.set(k,d+1); q.push([r,c,dir,1,nmask]); }
+            }
+          }
+        }
+        // drop
+        if(car===1 && deposits.has(`${r},${c}`)){
+          const k=enc(r,c,dir,0,mask);
+          if(!dist.has(k)){ dist.set(k,d+1); q.push([r,c,dir,0,mask]); }
+        }
+      }
+      return null;
+    }
+    /* ======= /SOLVER ======= */
+
+    function buildLevelState(base){
+      const itemEmojis = currentTheme.itemEmojis || [];
+      const items = (base.items || []).map((pos, idx) => ({
+        row: pos[0],
+        col: pos[1],
+        emojiIndex: itemEmojis.length ? (idx % itemEmojis.length) : 0
+      }));
+      return {
+        size: base.size,
+        robot: [base.robot[0], base.robot[1]],
+        items,
+        deposit: (base.deposit || []).map(d=>[d[0],d[1]]),
+        obstacles: (base.obstacles || []).map(o=>[o[0],o[1]])
+      };
+    }
+
+    function resetQueue(){ queuedCommands = []; renderQueue(); }
+    function renderQueue(){
+      if(!queueCommandsEl) return;
+      queueCommandsEl.innerHTML = "";
+      queuedCommands.forEach(cmd => {
+        const span = document.createElement("span");
+        span.className = "queue-chip";
+        span.textContent = cmd.label;
+        queueCommandsEl.appendChild(span);
+      });
+    }
+    function showScreen(screen){
+      [menuScreen, themes1cScreen, themes2cScreen, themes3cScreen, themesSecScreen, gameScreen]
+        .forEach(s => s && s.classList.add("hidden"));
+      if(screen) screen.classList.remove("hidden");
+    }
+
+    function loadLevel(index){
+      const levels = currentTheme.levels;
+      if(index < 0 || index >= levels.length) return;
+      currentLevelIndex = index;
+
+      const base = levels[index];
+      levelState = buildLevelState(base);
+      dir = 0;
+      carriedItem = false;
+      moveCount = 0;
+      updateMoves();
+      runningQueue = false;
+      resetQueue();
+      if(popup) popup.classList.remove("visible");
+      shouldDanceOnRender = false;
+
+      // big/huge
+      if(gridEl){
+        gridEl.classList.remove("big","huge");
+        if(levelState.size >= 8) gridEl.classList.add("big");
+        if(levelState.size >= 9) gridEl.classList.add("huge");
+      }
+
+      // ótimo do nível (cache)
+      const optKey = keyForOpt(currentCycleKey, currentThemeKey, currentLevelIndex);
+      if(OPT_CACHE.has(optKey)) currentMinMoves = OPT_CACHE.get(optKey);
+      else {
+        currentMinMoves = computeOptimalMovesForLevel(base);
+        OPT_CACHE.set(optKey, currentMinMoves);
+      }
+      if(tagOptimalEl){
+        tagOptimalEl.textContent = `🏁 Ótimo: ${Number.isFinite(currentMinMoves) ? currentMinMoves : "—"}`;
+      }
+
+      if(crumbLevel) crumbLevel.textContent = `Nível ${currentLevelIndex+1} de ${levels.length}`;
+      if(pillDifficulty) pillDifficulty.textContent = `Dificuldade: ${base.difficulty}`;
+      if(levelTitleText) levelTitleText.textContent = currentTheme.name;
+      if(levelEmoji) levelEmoji.textContent = currentTheme.emoji;
+      if(levelDesc) levelDesc.textContent = `Nível ${currentLevelIndex+1}: ${base.desc} Lembra-te: só podes transportar 1 objeto de cada vez.`;
+
+      // fila visível só nos modos queue
+      const qMode = isQueueMode();
+      if(queueBox) queueBox.classList.toggle("hidden", !qMode);
+      if(runQueueBtn) runQueueBtn.style.display = qMode ? "inline-flex" : "none";
+      if(undoQueueBtn) undoQueueBtn.style.display = qMode ? "inline-flex" : "none";
+      if(clearQueueBtn) clearQueueBtn.style.display = qMode ? "inline-flex" : "none";
+
+      setFeedback("Guia o robô: recolhe tudo e deposita no 📥.", "info");
+      renderGrid();
+    }
+
+    function renderGrid(){
+      if(!gridEl || !levelState) return;
+      const size = levelState.size;
+      gridEl.innerHTML = "";
+      gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+      // re-aplica big/huge
+      gridEl.classList.remove("big","huge");
+      if(size >= 8) gridEl.classList.add("big");
+      if(size >= 9) gridEl.classList.add("huge");
+
+      for(let r=0;r<size;r++){
+        for(let c=0;c<size;c++){
+          const cell = document.createElement("div");
+          cell.className = "cell";
+
+          const isObs = levelState.obstacles.some(o => o[0]===r && o[1]===c);
+          const isDep = levelState.deposit.some(d => d[0]===r && d[1]===c);
+          const itemAt = levelState.items.find(it => it.row===r && it.col===c);
+          const isRobot = levelState.robot[0]===r && levelState.robot[1]===c;
+
+          if(isObs){
+            cell.classList.add("obstacle");
+            cell.innerHTML = `<span class="obstacle-emoji">${currentTheme.obstacleEmoji || "🚧"}</span>`;
+          }
+          if(isDep){
+            cell.classList.add("deposit");
+            cell.innerHTML = `<span class="deposit-emoji">📥</span>`;
+          }
+          if(itemAt){
+            cell.classList.add("item");
+            const list = currentTheme.itemEmojis || [];
+            const emoji = list.length ? list[itemAt.emojiIndex % list.length] : "💧";
+            cell.innerHTML = `<span class="item-emoji">${emoji}</span>`;
+          }
+          if(isRobot){
+            cell.classList.add("robot-cell");
+            const angle = dir * 90;
+            cell.innerHTML = `
+              <div class="robot-icon" style="transform: rotate(${angle}deg);">${VANBERTO_SVG}</div>
+              <span class="robot-dir">${DIR_ARROWS[dir]}</span>
+            `;
+          }
+
+          gridEl.appendChild(cell);
+        }
+      }
+
+      if(shouldDanceOnRender){
+        const robotIcon = document.querySelector(".robot-cell .robot-icon");
+        if(robotIcon){
+          robotIcon.classList.add("robot-dance");
+          setTimeout(()=>robotIcon.classList.remove("robot-dance"), 1000);
+        }
+        shouldDanceOnRender = false;
+      }
+    }
+
+    function runSingleCommand(cmd){
+      if(!levelState) return;
+      moveCount++;
+      updateMoves();
+
+      if(cmd==="MOVE") moveForward();
+      else if(cmd==="LEFT") turnRobot("left");
+      else if(cmd==="RIGHT") turnRobot("right");
+      else if(cmd==="COLLECT") grabItem();
+      else if(cmd==="DROP") dropItem();
+
+      renderGrid();
+    }
+
+    function moveForward(){
+      const size = levelState.size;
+      let [r,c] = levelState.robot;
+      let nr=r, nc=c;
+      if(dir===0) nr--;
+      else if(dir===1) nc++;
+      else if(dir===2) nr++;
+      else nc--;
+
+      if(nr<0 || nr>=size || nc<0 || nc>=size){
+        playSound(soundBump);
+        setFeedback("❌ O robô não pode sair do tabuleiro.", "err");
+        return;
+      }
+      if(levelState.obstacles.some(o => o[0]===nr && o[1]===nc)){
+        playSound(soundBump);
+        setFeedback("⛔ Há um obstáculo. Tens de contornar.", "warn");
+        return;
+      }
+      levelState.robot = [nr,nc];
+      playSound(soundMove);
+      setFeedback("➡️ Avançaste.", "info");
+    }
+
+    function turnRobot(side){
+      if(side==="left"){
+        dir = (dir + 3) % 4;
+        playSound(soundMove);
+        setFeedback("↩️ Viraste à esquerda.", "info");
+      }else{
+        dir = (dir + 1) % 4;
+        playSound(soundMove);
+        setFeedback("↪️ Viraste à direita.", "info");
+      }
+    }
+
+    function grabItem(){
+      const [r,c] = levelState.robot;
+      if(carriedItem){
+        playSound(soundError);
+        setFeedback("✋ Já estás a transportar um objeto. Deposita primeiro.", "warn");
+        return;
+      }
+      const idx = levelState.items.findIndex(it => it.row===r && it.col===c);
+      if(idx===-1){
+        playSound(soundError);
+        setFeedback("❌ Aqui não há nenhum objeto para recolher.", "err");
+        return;
+      }
+      carriedItem = true;
+      levelState.items.splice(idx,1);
+      playSound(soundSuccess);
+      setFeedback("✅ Recolheste um objeto. Agora deposita no 📥.", "ok");
+    }
+
+    function dropItem(){
+      const [r,c] = levelState.robot;
+      if(!carriedItem){
+        playSound(soundError);
+        setFeedback("❌ Não estás a transportar nada.", "err");
+        return;
+      }
+      const onDeposit = levelState.deposit.some(d => d[0]===r && d[1]===c);
+      if(!onDeposit){
+        playSound(soundError);
+        setFeedback("📥 Tens de estar em cima do contentor para depositar.", "warn");
+        return;
+      }
+      carriedItem = false;
+      playSound(soundSuccess);
+      setFeedback("📥 Depositado! Continua até recolheres tudo.", "ok");
+
+      if(levelState.items.length === 0){
+        handleLevelComplete();
+      }
+    }
+
+    function handleLevelComplete(){
+      runningQueue = false;
+      if(popup) popup.classList.add("visible");
+
+      const used = moveCount;
+      const stars = computeStars(used, currentMinMoves);
+      const starsEmoji = starsToEmoji(stars);
+
+      if(popupTitle) popupTitle.textContent = "Nível concluído! " + starsEmoji;
+      if(popupText) popupText.textContent =
+        `Movimentos: ${used}\nÓtimo do nível: ${Number.isFinite(currentMinMoves)?currentMinMoves:"—"}\nPontuação: ${starsEmoji}\n\nDica: aproxima-te do ótimo para ⭐⭐⭐.`;
+
+      shouldDanceOnRender = true;
+      playVictorySound();
+
+      // guardar progresso (desbloqueio)
+      const p = loadProgress(currentCycleKey, currentThemeKey);
+      if(!p.levels) p.levels = {};
+      if(!p.levels[currentLevelIndex]) p.levels[currentLevelIndex] = {};
+      p.levels[currentLevelIndex].lastStars = stars;
+      p.levels[currentLevelIndex].lastMoves = used;
+
+      if(currentLevelIndex < currentTheme.levels.length - 1){
+        p.currentLevelIndex = Math.max(p.currentLevelIndex || 0, currentLevelIndex + 1);
+      }else{
+        p.currentLevelIndex = currentTheme.levels.length - 1;
+      }
+      saveProgress(currentCycleKey, currentThemeKey, p);
+    }
+
+    // popup continuar
+    if(popupNext){
+      popupNext.addEventListener("click", () => {
+        if(popup) popup.classList.remove("visible");
+
+        if(currentLevelIndex < currentTheme.levels.length - 1){
+          loadLevel(currentLevelIndex + 1);
+          setFeedback("➡️ Próximo nível!", "ok");
+        }else{
+          setFeedback("🎉 Concluíste este tema! Escolhe outro desafio.", "ok");
+          if(currentCycleKey==="1c") showScreen(themes1cScreen);
+          else if(currentCycleKey==="2c") showScreen(themes2cScreen);
+          else if(currentCycleKey==="3c") showScreen(themes3cScreen);
+          else showScreen(themesSecScreen);
+        }
+      });
+    }
+
+    // comandos: direct vs queue
+    document.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if(!currentTheme || !levelState) return;
+        if(runningQueue) return;
+
+        const cmd = btn.getAttribute("data-cmd");
+        const label = btn.textContent.trim();
+
+        if(isQueueMode()){
+          queuedCommands.push({cmd, label});
+          renderQueue();
+          setFeedback("✅ Comando adicionado à sequência.", "info");
+        }else{
+          runSingleCommand(cmd);
+        }
+      });
+    });
+
+    // executar sequência
+    if(runQueueBtn){
+      runQueueBtn.addEventListener("click", () => {
+        if(!isQueueMode() || runningQueue || !levelState) return;
+        if(queuedCommands.length === 0){
+          setFeedback("Escolhe alguns comandos e depois executa a sequência.", "warn");
+          return;
+        }
+        runningQueue = true;
+        const toRun = [...queuedCommands];
+
+        const step = () => {
+          if(!runningQueue) return;
+          if(toRun.length === 0){ runningQueue = false; return; }
+          const action = toRun.shift();
+          runSingleCommand(action.cmd);
+          setTimeout(step, 230);
+        };
+        step();
+      });
+    }
+
+    // apagar último
+    if(undoQueueBtn){
+      undoQueueBtn.addEventListener("click", () => {
+        if(!isQueueMode() || runningQueue) return;
+        queuedCommands.pop();
+        renderQueue();
+        setFeedback("Apagaste o último comando da sequência.", "info");
+      });
+    }
+
+    // limpar sequência
+    if(clearQueueBtn){
+      clearQueueBtn.addEventListener("click", () => {
+        if(!isQueueMode() || runningQueue) return;
+        resetQueue();
+        setFeedback("🧹 Sequência limpa.", "info");
+      });
+    }
+
+    // reiniciar nível (painel)
+    if(resetLevelBtn){
+      resetLevelBtn.addEventListener("click", () => {
+        if(!currentTheme) return;
+        runningQueue = false;
+        resetQueue();
+        loadLevel(currentLevelIndex);
+        setFeedback("↺ Nível reiniciado!", "ok");
+      });
+    }
+
+    // reiniciar nível (topo)
+    if(resetLevelTopBtn){
+      resetLevelTopBtn.addEventListener("click", () => {
+        if(!currentTheme){ setFeedback("Entra num nível para o reiniciar.", "warn"); return; }
+        showConfirmPopup("🔁 Queres reiniciar o nível atual?", () => {
+          runningQueue = false;
+          resetQueue();
+          loadLevel(currentLevelIndex);
+          setFeedback("↺ Nível reiniciado!", "ok");
+        });
+      });
+    }
+
+    // reset tema
+    if(resetThemeBtn){
+      resetThemeBtn.addEventListener("click", () => {
+        if(!currentTheme){ setFeedback("Escolhe primeiro um tema no menu.", "warn"); return; }
+        showConfirmPopup("🗑 Queres voltar ao nível 1 deste tema?", () => {
+          const p = loadProgress(currentCycleKey, currentThemeKey);
+          p.currentLevelIndex = 0;
+          p.levels = {};
+          saveProgress(currentCycleKey, currentThemeKey, p);
+
+          runningQueue = false;
+          resetQueue();
+          loadLevel(0);
+          setFeedback("✨ Tema reiniciado!", "ok");
+        });
+      });
+    }
+
+    // navegação ciclos
+    $("btn-cycle-1c").addEventListener("click", () => showScreen(themes1cScreen));
+    $("btn-cycle-2c").addEventListener("click", () => showScreen(themes2cScreen));
+    $("btn-cycle-3c").addEventListener("click", () => showScreen(themes3cScreen));
+    $("btn-cycle-sec").addEventListener("click", () => showScreen(themesSecScreen));
+
+    $("btn-back-menu-1c").addEventListener("click", () => showScreen(menuScreen));
+    $("btn-back-menu-2c").addEventListener("click", () => showScreen(menuScreen));
+    $("btn-back-menu-3c").addEventListener("click", () => showScreen(menuScreen));
+    $("btn-back-menu-sec").addEventListener("click", () => showScreen(menuScreen));
+
+    // menu principal
+    $("btn-main-menu").addEventListener("click", () => {
+      runningQueue = false;
+      if(popup) popup.classList.remove("visible");
+      currentCycleKey = null;
+      currentThemeKey = null;
+      currentCycle = null;
+      currentTheme = null;
+      showScreen(menuScreen);
+    });
+
+    // voltar aos temas
+    $("btn-back-themes").addEventListener("click", () => {
+      runningQueue = false;
+      if(popup) popup.classList.remove("visible");
+      if(currentCycleKey==="1c") showScreen(themes1cScreen);
+      else if(currentCycleKey==="2c") showScreen(themes2cScreen);
+      else if(currentCycleKey==="3c") showScreen(themes3cScreen);
+      else showScreen(themesSecScreen);
+    });
+
+    // escolher tema
+    document.querySelectorAll(".theme-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const cycleKey = card.getAttribute("data-cycle");
+        const themeKey = card.getAttribute("data-theme");
+
+        currentCycleKey = cycleKey;
+        currentThemeKey = themeKey;
+        currentCycle = GAME_DATA[cycleKey];
+        currentTheme = currentCycle.themes[themeKey];
+
+        const progress = loadProgress(cycleKey, themeKey);
+        currentLevelIndex = Math.min(progress.currentLevelIndex || 0, currentTheme.levels.length - 1);
+
+        if(crumbTheme) crumbTheme.textContent = currentTheme.name + " " + currentTheme.emoji;
+
+        if(hintTextEl){
+          if(currentCycle.mode === "queue"){
+            if(cycleKey === "3c") hintTextEl.textContent = "No 3.º ciclo, cria uma sequência eficiente e depois executa.";
+            else if(cycleKey === "sec") hintTextEl.textContent = "No secundário, otimiza a sequência para ganhar 3 estrelas.";
+            else hintTextEl.textContent = "No 2.º ciclo, escolhe a sequência e executa.";
+          }else{
+            hintTextEl.textContent = "No 1.º ciclo, os comandos são imediatos.";
+          }
+        }
+
+        showScreen(gameScreen);
+        loadLevel(currentLevelIndex);
+      });
+    });
+
+    // ESC fecha popup
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && popup && popup.classList.contains("visible")){
+        popup.classList.remove("visible");
+      }
+    });
+
+    // arranque inicial
+    showScreen(menuScreen);
+    setFeedback("Escolhe um ciclo para começares.", "info");
+  });
+  </script>
+</body>
+</html>
